@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bird Type : Tes Mengetik</title>
+<title>Bird TYpe : Tes Mengetik SDIT Bening</title>
 <style>
 :root{--ink:#25313A;--soft:#5B6B72;--ok:#2E9E5B;--bad:#D9463A;--chip:#F1F6F8;--panel:#fff}
 *{box-sizing:border-box}
@@ -24,6 +24,8 @@ h1{margin:0;font-size:24px;text-align:center;padding:16px 16px 4px}
 .names{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-height:150px;overflow:auto;max-width:560px}
 button{font:inherit;font-weight:bold;border:0;border-radius:14px;padding:10px 20px;color:#fff;background:#1D9E75;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 button.k5{background:#D85A30}button.k6{background:#6A4BD8}
+button.kb{background:#2E9E5B;color:#fff;border:0;box-shadow:0 4px 0 #1E6B3D}
+a.back{display:inline-block;background:#2E9E5B;color:#fff;text-decoration:none;font-weight:bold;border-radius:14px;padding:10px 20px;box-shadow:0 4px 0 #1E6B3D;margin:0 6px}
 button.nm{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:none;padding:8px 16px}
 .foot{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;background:var(--chip);font-size:14px;color:var(--soft)}
 #nk{min-width:44px;padding:6px 12px;background:#fff;border:2px solid var(--ink);border-radius:10px;font-weight:bold;font-size:18px;text-align:center}
@@ -41,7 +43,7 @@ a.lnk{color:var(--soft);font-size:13px}
 </style></head><body>
 <div class="card">
 <div id="play">
-<h1>Bird Type : Tes Mengetik</h1>
+<h1>Bird Type : Tes Mengetik SDIT Bening</h1>
 <p class="sub">Ketik kalimat yang dibawa burung sebelum terbang lolos. Huruf besar/kecil tidak dibedakan.</p>
 <div class="bar">
 <div class="st"><div class="l">Poin</div><div class="v" id="pt">0</div></div>
@@ -50,15 +52,15 @@ a.lnk{color:var(--soft);font-size:13px}
 <div class="st"><div class="l">Lolos</div><div class="v" id="lo">0</div></div>
 <div class="st"><div class="l">Waktu</div><div class="v" id="tm">1:00</div></div>
 </div>
-<div id=""><div class="ov" id="ov"></div></div>
-<div class="foot">Tombol berikutnya: <div id="nk">-</div><a class="lnk" href="#dasbor">Lihat dasbor</a></div>
+<div id="stage"><div class="ov" id="ov"></div></div>
+<div class="foot">Tombol berikutnya: <div id="nk">-</div><a class="lnk" href="#dasbor5">Dasbor Kelas 5</a><a class="lnk" href="#dasbor6">Dasbor Kelas 6</a></div>
 </div>
 <div id="dash">
-<h1>Dasbor Skor</h1>
+<h1 id="dt">Dasbor Skor</h1>
 <p class="sub">Diurutkan dari poin tertinggi, diperbarui langsung.</p>
-<div class="cols"><div><h2>Kelas 5</h2><div id="l5"></div></div><div><h2>Kelas 6</h2><div id="l6"></div></div></div>
+<div id="ld"></div>
 <p class="note" id="dn"></p>
-<p style="text-align:center"><a class="lnk" href="#">Kembali ke halaman tes</a></p>
+<p style="text-align:center"><a class="back" href="#">Kembali ke halaman tes</a><a class="back" id="other" href="#"></a></p>
 </div>
 </div>
 
@@ -71,6 +73,7 @@ const firebaseConfig={apiKey:"AIzaSyADOSlMVg9Mn6XUnNo4tgNl5plwIi7p16k",authDomai
 
 /* ===== 2. DAFTAR SISWA (tambah/ubah nama di sini) ===== */
 const SISWA={5:["Zayidan" , "Adeeva" , "Ghaniyah" , "Arkan" , "Asma" , "Ibam" , "Kanaya" , "Azam" , "Hauna" , "Fathur" , "Hakam" , "Umar" , "Zhafran" , "Naura" , "Kayyisha" , "Syahir" , "Nafisah" , "Anom"],6:["Abdul" , "Mufida" , "Akifah" , "Athar" , "Devia" , "Kia" , "Ghuma" , "Khaira" , "Ahnaf" , "Ali" , "Nabil" , "Naomi" , "Noureen" , "Adhskan" , "Reyvasha" , "Yusuf" , "Zhafira"]};
+
 
 /* ===== 3. KALIMAT TES ===== */
 const KALIMAT=["Ibu ada di sini","Aku suka jus","Ayah beli tas","Ini air es","Ada bus di sana","Ibu makan roti","Adik minum susu","Kakak baca buku","Kakak main bola","Aku suka apel","Ayah cuci mobil","Ibu masak nasi","Aku punya pena","Kucing makan ikan","Burung ada di pohon","Adik main bola","Ini baju baru","Ayah pergi kerja","Ibu beli sayur","Aku suka sekolah"];
@@ -101,7 +104,7 @@ function layarNama(k){
   add(o,"h2","Kelas "+k+": pilih namamu");
   const w=add(o,"div"); w.className="names";
   SISWA[k].forEach(n=>{const b=add(w,"button",n); b.className="nm"; b.onclick=()=>{pilih={kelas:k,nama:n};mulai()}});
-  const back=add(o,"button","Kembali"); back.className="nm"; back.onclick=layarKelas;
+  const back=add(o,"button","Kembali"); back.className="kb"; back.onclick=layarKelas;
 }
 function add(p,t,txt){const e=document.createElement(t); if(txt) e.textContent=txt; p.appendChild(e); return e}
 
@@ -166,7 +169,7 @@ function selesai(){
 const MC={1:["#D4A017","#8A6508"],2:["#A8B2BA","#5E6A72"],3:["#C47B3C","#6E3E14"]};
 function medal(r){const c=MC[r];return '<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M7 2l3 6M17 2l-3 6" stroke="'+c[1]+'" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="6.5" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="1.6"/><text x="12" y="18" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" font-family="sans-serif">'+r+'</text></svg>'}
 function render(k,skor){
-  const L=$("l"+k); L.textContent="";
+  const L=$("ld"); L.textContent="";
   const rows=SISWA[k].map(n=>({nama:n,poin:skor[slug(k,n)]||0})).sort((a,b)=>b.poin-a.poin||a.nama.localeCompare(b.nama));
   rows.forEach((d,i)=>{
     const r=i+1,row=add(L,"div"); row.className="row"+(r<=3&&d.poin>0?" top":"");
@@ -176,19 +179,23 @@ function render(k,skor){
   });
 }
 let unsub=null;
-function dasbor(){
+function dasbor(k){
   if(unsub){unsub();unsub=null}
-  const skor={}; [5,6].forEach(k=>render(k,skor));
+  $("dt").textContent="Dasbor Skor Kelas "+k;
+  const o=k===5?6:5, ot=$("other"); ot.href="#dasbor"+o; ot.textContent="Lihat Kelas "+o;
+  render(k,{});
   if(!db){$("dn").textContent="Firebase belum dikonfigurasi: isi firebaseConfig di dalam file.";return}
   $("dn").textContent="";
   unsub=onSnapshot(collection(db,"skor"),sn=>{
-    const m={}; sn.forEach(d=>{m[d.id]=d.data().poin}); [5,6].forEach(k=>render(k,m));
+    const m={}; sn.forEach(d=>{m[d.id]=d.data().poin}); render(k,m);
   },()=>{$("dn").textContent="Gagal memuat data. Periksa aturan (rules) Firestore."});
 }
 function route(){
-  const d=location.hash==="#dasbor";
-  $("play").style.display=d?"none":"block"; $("dash").style.display=d?"block":"none";
-  if(d) dasbor(); else if(unsub){unsub();unsub=null}
+  const h=location.hash;
+  if(h==="#dasbor"){location.hash="#dasbor5";return}
+  const m=h.match(/^#dasbor([56])$/);
+  $("play").style.display=m?"none":"block"; $("dash").style.display=m?"block":"none";
+  if(m) dasbor(+m[1]); else if(unsub){unsub();unsub=null}
 }
 addEventListener("hashchange",route); route(); layarKelas();
 </script>

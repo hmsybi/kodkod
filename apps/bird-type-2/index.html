@@ -109,13 +109,24 @@ function layarNama(k){
 function add(p,t,txt){const e=document.createElement(t); if(txt) e.textContent=txt; p.appendChild(e); return e}
 
 /* ----- permainan ----- */
+let starting=false;
 async function mulai(){
+  if(starting) return;                 // cegah klik ganda
+  starting=true;
+  if(S){ clearInterval(S.tid); cancelAnimationFrame(S.raf); S.run=false; }
   cleanBird();
-  S={...pilih,poin:0,benar:0,salah:0,lolos:0,left:DUR,idx:0,seq:urutan(),bird:null,best:0,run:true};
-  if(db){ try{ const s=await getDoc(doc(db,"skor",slug(S.kelas,S.nama))); if(s.exists()) S.best=s.data().poin||0 }catch(e){} }
-  $("ov").style.display="none"; stats();
-  S.tid=setInterval(()=>{S.left--;$("tm").textContent=fmt(S.left);if(S.left<=0)selesai()},1000);
-  muncul();
+  $("ov").style.display="none";        // sembunyikan langsung, sebelum menunggu Firebase
+  const me=S={...pilih,poin:0,benar:0,salah:0,lolos:0,left:DUR,idx:0,seq:urutan(),bird:null,best:0,run:true};
+  if(db){ try{ const s=await getDoc(doc(db,"skor",slug(me.kelas,me.nama))); if(s.exists()) me.best=s.data().poin||0 }catch(e){} }
+  starting=false;
+  me.end=Date.now()+DUR*1000;          // waktu berakhir yang pasti
+  me.tid=setInterval(()=>{
+    if(S!==me||!me.run) return;
+    me.left=Math.max(0,Math.ceil((me.end-Date.now())/1000));
+    $("tm").textContent=fmt(me.left);
+    if(me.left<=0) selesai();
+  },250);
+  stats(); muncul();
 }
 function stats(){$("pt").textContent=S.poin;$("bn").textContent=S.benar;$("sl").textContent=S.salah;$("lo").textContent=S.lolos;$("tm").textContent=fmt(S.left)}
 function cleanBird(){const b=document.querySelector(".bird"); if(b) b.remove()}
@@ -156,6 +167,7 @@ async function simpan(){
   try{ await setDoc(doc(db,"skor",slug(S.kelas,S.nama)),{kelas:S.kelas,nama:S.nama,poin:S.best}) }catch(e){}
 }
 function selesai(){
+  if(!S.run) return;
   S.run=false; clearInterval(S.tid); cancelAnimationFrame(S.raf); cleanBird(); simpan();
   $("tm").textContent="0:00"; $("nk").textContent="-";
   const o=$("ov"); o.className="ov end"; o.style.display="flex"; o.textContent="";
